@@ -55,9 +55,9 @@ async function captureScreenshots() {
       clip: { x: 0, y: 0, width: 1400, height: 800 }
     });
 
-    const mainPanel = await page.$('.main-panel');
-    if (mainPanel) {
-      await mainPanel.screenshot({
+    const mainArea = await page.$('.main-area');
+    if (mainArea) {
+      await mainArea.screenshot({
         path: join(imagesDir, 'demo-messages.png')
       });
     }
