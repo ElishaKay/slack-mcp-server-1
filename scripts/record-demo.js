@@ -63,6 +63,7 @@ async function recordDemo() {
   console.log('🚀 Launching browser...');
   const browser = await chromium.launch({
     headless: true,
+    args: ['--no-sandbox'],
   });
 
   const context = await browser.newContext({
@@ -75,6 +76,10 @@ async function recordDemo() {
   });
 
   const page = await context.newPage();
+
+  // Block external font requests that may hang in sandboxed environments
+  await page.route('**/*.googleapis.com/**', route => route.abort());
+  await page.route('**/*.gstatic.com/**', route => route.abort());
 
   // Load the demo
   const demoPath = join(projectRoot, 'public', 'demo-claude.html');
@@ -93,13 +98,13 @@ async function recordDemo() {
 
   // Start auto-play BEFORE entering fullscreen (button hidden in fullscreen)
   console.log('▶️  Starting auto-play...');
-  await page.click('#autoPlayBtn');
+  await page.evaluate(() => autoPlayAll());
   await page.waitForTimeout(500);
 
   // Now enter fullscreen mode
   console.log('🖥️  Entering fullscreen mode...');
   console.log();
-  await page.keyboard.press('f');
+  await page.evaluate(() => toggleFullscreen());
   await page.waitForTimeout(500);
 
   // Wait for title card

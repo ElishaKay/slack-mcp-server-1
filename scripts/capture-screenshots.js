@@ -25,6 +25,9 @@ async function openPage(browser, filePath, viewport) {
     colorScheme: 'dark'
   });
   const page = await context.newPage();
+  // Block external font requests that may hang in sandboxed environments
+  await page.route('**/*.googleapis.com/**', route => route.abort());
+  await page.route('**/*.gstatic.com/**', route => route.abort());
   await page.goto(`file://${filePath}`);
   await page.waitForTimeout(1000);
   return { context, page };
@@ -34,7 +37,8 @@ async function captureScreenshots() {
   console.log('Launching browser...');
 
   const browser = await chromium.launch({
-    headless: true
+    headless: true,
+    args: ['--no-sandbox'],
   });
 
   const demoPath = join(projectRoot, 'public', 'demo.html');
