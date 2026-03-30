@@ -199,12 +199,18 @@ async function checkStaticPage(page, url, selector, pattern, label) {
 }
 
 async function runLocal() {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const server = await startStaticServer();
 
   try {
     const page = await browser.newPage();
     const errors = await collectErrors(page);
+
+    // Block external fonts and heavy media that can stall domcontentloaded
+    await page.route("**/*.googleapis.com/**", (route) => route.abort());
+    await page.route("**/*.gstatic.com/**", (route) => route.abort());
+    await page.route("**/*.mp4", (route) => route.abort());
+    await page.route("**/*.webm", (route) => route.abort());
 
     await page.route("https://registry.npmjs.org/@jtalk22/slack-mcp/latest", async (route) => {
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(npmFixture()) });
@@ -232,7 +238,7 @@ async function runLocal() {
 }
 
 async function runLive() {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 
   try {
     for (let attempt = 1; attempt <= retries; attempt += 1) {
